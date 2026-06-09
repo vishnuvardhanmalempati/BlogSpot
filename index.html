@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next-Gen Intuitive CNC Smart Studio - Color States</title>
+    <style>
+        :root {
+            --bg-main: #12141c;
+            --bg-panel: #1a1d26;
+            --bg-input: #222633;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --success: #10b981;
+            --alarm: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #2e3548;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 38%;
+            min-width: 390px;
+            height: 100%;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .brand-logo {
+            width: 10px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--accent), var(--success));
+            border-radius: 4px;
+        }
+
+        .brand-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background-color: var(--bg-input);
+            padding: 4px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            gap: 2px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-panel);
+            color: var(--accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .styled-select {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            outline: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .styled-select:focus {
+            border-color: var(--accent);
+        }
+
+        .workspace-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .workspace-title-bar span {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .live-badge {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .editor-box {
+            flex-grow: 1;
+            display: flex;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            min-height: 240px;
+        }
+
+        .line-rail {
+            width: 35px;
+            background-color: rgba(0,0,0,0.15);
+            color: #4b5563;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            line-height: 18px;
+            padding: 10px 0;
+            text-align: right;
+            padding-right: 8px;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        textarea {
+            flex-grow: 1;
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            line-height: 18px;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .line-highlighter {
+            position: absolute;
+            left: 35px;
+            right: 0;
+            height: 18px;
+            background-color: rgba(56, 189, 248, 0.15);
+            border-left: 2px solid var(--accent);
+            pointer-events: none;
+            display: none;
+        }
+
+        .alarm-banner {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--alarm);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alarm-banner h5 {
+            color: var(--alarm);
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .slider-row span b {
+            color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 55%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .action-grid {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            flex: 2;
+            background-color: var(--accent);
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background-color: #2e3548;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #3b445c;
+        }
+
+        .viewport-space {
+            width: 62%;
+            height: 100%;
+            position: relative;
+            background-color: #0b0c10;
+        }
+
+        #render-target {
+            width: 100%;
+            height: 100%;
+        }
+
+        .glass-hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(26, 29, 38, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 290px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            padding-bottom: 4px;
+        }
+
+        .hud-row:last-child {
+            border: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .hud-row .label {
+            color: var(--text-muted);
+        }
+
+        .hud-row .val {
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .hud-row .val.green { color: var(--success); }
+        .hud-row .val.cyan { color: #22d3ee; }
+        .hud-row .val.orange { color: #fb923c; }
+        .hud-row .val.alarm-text { color: var(--alarm); animation: pulse 1s infinite; }
+
+        .camera-dock-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(26, 29, 38, 0.85);
+            border: 1px solid var(--border);
+            padding: 6px;
+            border-radius: 8px;
+            display: flex;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .dock-segment {
+            display: flex;
+            border-right: 1px solid var(--border);
+            padding-right: 6px;
+            gap: 4px;
+        }
+
+        .dock-segment:last-child {
+            border: none;
+            padding-right: 0;
+        }
+
+        .cam-btn {
+            background-color: var(--bg-input);
+            border: 1px solid transparent;
+            color: var(--text-main);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .cam-btn:hover {
+            background-color: #2d3345;
+            border-color: #4b5563;
+        }
+
+        .cam-btn.active {
+            background-color: var(--accent);
+            color: #0f172a;
+        }
+
+        @keyframes pulse { 50% { opacity: 0.4; } }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+    <div class="app-layout">
+        <div class="sidebar">
+            <div class="brand-header">
+                <div class="brand-logo"></div>
+                <h1>Smart CNC Workspace</h1>
+            </div>
+            <p class="welcome-hint">Material Color Legends:<br>⚙️ <b>Steel Gray:</b> Uncut Stock | 🔥 <b>Amber Flash:</b> Direct Cutting | ✨ <b>Polished Silver:</b> Finished Part Geometry</p>
+            
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="switchControlTab('basic-tab')">🔰 Beginner Basics</button>
+                <button class="tab-btn" onclick="switchControlTab('medium-tab')">⚡ Intermediate Core</button>
+                <button class="tab-btn" onclick="switchControlTab('advanced-tab')">🚀 Deep Advanced</button>
+            </div>
+
+            <div id="basic-tab" class="tab-panel active">
+                <div class="card">
+                    <div class="card-title">Fundamental Practice Blocks</div>
+                    <select id="basic-picker" class="styled-select" onchange="applySelectedPreset('basic-picker')">
+                        <option value="" disabled selected>✨ Choose a standard beginner block...</option>
+                        <option value="mill-face">Face Milling - Level Top Raw Surfaces</option>
+                        <option value="turn-od">Straight OD Turning - Simple Straight Cylinder Pass</option>
+                        <option value="hole-drill">Standard Drilling - Single Straight Plunge Hole</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="medium-tab" class="tab-panel">
+                <div class="card">
+                    <div class="card-title">Standard Processing Geometry</div>
+                    <select id="medium-picker" class="styled-select" onchange="applySelectedPreset('medium-picker')">
+                        <option value="" disabled selected>⚙️ Choose an intermediate program...</option>
+                        <option value="combined-showcase">Full Combo Sequence: Face, Pocket & Drills</option>
+                        <option value="mill-peripheral">Peripheral (End) Milling - Cut Square Steps & Walls</option>
+                        <option value="mill-pocket">Pocketing - Hollow Out Internal Tray Cavities</option>
+                        <option value="mill-slotting">Slotting and Grooving - Machining Narrow Channels</option>
+                        <option value="turn-facing">Lathe Facing - Cut End Flat to Establish True Length</option>
+                        <option value="turn-taper">Taper Turning - Cut Gradually Sloping Conical Angles</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="advanced-tab" class="tab-panel">
+                <div class="card">
+                    <div class="card-title">Specialty High Precision Macros</div>
+                    <select id="advanced-picker" class="styled-select" onchange="applySelectedPreset('advanced-picker')">
+                        <option value="" disabled selected>🔥 Choose an advanced training cycle...</option>
+                        <option value="mill-profile">Profile Milling - Complex Outer Continuous Paths</option>
+                        <option value="turn-grooving">Lathe Grooving & Parting - Side Cuts & Off-Slices</option>
+                        <option value="turn-threading">Threading Cycle - Synchronized Helical Screw Paths</option>
+                        <option value="turn-boring">Boring Cycle - Inside Precision Hole Enforcements</option>
+                        <option value="hole-peck">Peck Drilling - Intermittent Deep Step Clearance Plunges</option>
+                        <option value="hole-reaming">Reaming - High Precision Micro-Tolerance Finishing</option>
+                        <option value="hole-counterbore">Counterboring &amp; Countersinking - Flush Bolt Recesses</option>
+                        <option value="hole-tapping">Tapping Cycle - Internal Automated Helical Threading</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="workspace-title-bar">
+                <span>⚡ NC PROGRAM BUFFER EDITOR (FULLY EDITABLE)</span>
+                <div class="live-badge">READY</div>
+            </div>
+            
+            <div class="editor-box">
+                <div class="line-highlighter" id="line-marker"></div>
+                <div class="line-rail" id="line-rail"></div>
+                <textarea id="gcode-textarea" spellcheck="false" wrap="off" oninput="updateLineNumbers()">O1202 (Dynamic Color Turning Test)
+N10 G21 G98 (Lathe Coordinates Active)
+N20 G28 U0 W0
+N30 T0101 (Load Diamond Turning Insert)
+N40 M03 S1500 (Spindle Forward)
+N50 G00 X26 Z2 (Rapid approach to outer skin)
+N60 G01 X20 Z2 F150 (Set depth of cut)
+N70 G01 X20 Z-25 F100 (Feed longitudinally to step-turn)
+N80 G01 X28 Z-25 (Retract shoulder up)
+N90 G00 X34 Z5 (Rapid clear out of pocket)
+N100 M30 (End of process)</textarea>
+            </div>
+
+            <div class="alarm-banner" id="alarm-box">
+                <h5 id="alarm-title">⚠️ AXIS INTERRUPT FAULT DETECTED</h5>
+                <p id="alarm-desc">No faults thrown.</p>
+            </div>
+
+            <div class="card">
+                <div class="slider-row">
+                    <label for="sim-speed">Velocity Override</label>
+                    <span><b id="speed-factor">0.40x</b></span>
+                    <input type="range" id="sim-speed" min="0.05" max="2.0" step="0.05" value="0.40">
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn btn-primary" id="run-btn">▶ Run Program</button>
+                <button class="btn btn-secondary" id="reset-btn">🔄 Clear Stock</button>
+            </div>
+        </div>
+
+        <div class="viewport-space">
+            <div class="glass-hud">
+                <div class="hud-row"><span class="label">System Mode</span><span class="val cyan" id="hud-mode">Turning Lathe (G18)</span></div>
+                <div class="hud-row"><span class="label">Material Volume</span><span class="val orange" id="hud-size">Cylinder Layout</span></div>
+                <div class="hud-row"><span class="label">Execution Engine</span><span class="val" id="hud-status">Standby Mode</span></div>
+                <div class="hud-row"><span class="label">Active Block Buffer</span><span class="val green" id="hud-line">-</span></div>
+                <div class="hud-row"><span class="label">Active Carousel Tool</span><span class="val" id="hud-tool">T00</span></div>
+                <div class="hud-row"><span class="label">Spindle Velocity</span><span class="val cyan" id="hud-spindle">0 RPM</span></div>
+                <div class="hud-row"><span class="label">Active Feed Speed</span><span class="val cyan" id="hud-feed">0 mm/min</span></div>
+                <div class="hud-row"><span class="label">Machine Pos X</span><span class="val" id="hud-x">0.00</span></div>
+                <div class="hud-row"><span class="label">Machine Pos Y</span><span class="val" id="hud-y">0.00</span></div>
+                <div class="hud-row"><span class="label">Machine Pos Z</span><span class="val" id="hud-z">0.00</span></div>
+            </div>
+
+            <div class="camera-dock-bar">
+                <div class="dock-segment">
+                    <button class="cam-btn active" id="proj-3d-btn" onclick="toggleProjectionMode('3d')">3D Perspective</button>
+                    <button class="cam-btn" id="proj-2d-btn" onclick="toggleProjectionMode('2d')">2D Draft Plan</button>
+                </div>
+                <div class="dock-segment">
+                    <button class="cam-btn" onclick="snapCameraOrientation('top')">Top View (XY)</button>
+                    <button class="cam-btn" onclick="snapCameraOrientation('front')">Front View (XZ)</button>
+                    <button class="cam-btn" onclick="snapCameraOrientation('side')">Side View (YZ)</button>
+                    <button class="cam-btn" onclick="snapCameraOrientation('iso')">ISO Home View</button>
+                </div>
+            </div>
+
+            <div id="render-target"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchControlTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        const operationalSourceLibrary = {
+            "mill-face": `O1101 (Milling: Face Milling Strategy)\nN10 G21 G90 G17\nN20 T01 M06 (Load Face Mill)\nN30 S2200 M03\nN40 G00 X-40 Y-10 Z5\nN50 G01 Z0 F350\nN60 G01 X40 Y-10 F900\nN70 G00 Z4\nN80 G00 X-40 Y10\nN90 G01 Z0 F350\nN100 G01 X40 Y10 F900\nN110 G00 Z20 M05\nN120 M30`,
+            "turn-od": `O1202 (Turning: Straight OD Outside Turning)\nN10 G21 G98\nN20 G28 U0 W0\nN30 T0101\nN40 M03 S1500\nN50 G00 X32 Z2\nN60 G01 X24 Z2 F150\nN70 G01 X24 Z-25 F100\nN80 G00 X34 Z2\nN90 M30`,
+            "hole-drill": `O1301 (Hole-Making: Standard Drilling)\nN10 G21 G90 G17\nN20 T03 M06\nN30 S1800 M03\nN40 G00 X0 Y0 Z5\nN50 G01 Z-15 F150\nN60 G00 Z20 M30`,
+            "combined-showcase": `O5001 (Multi-Operation Combo Master)\nN10 G21 G90 G17\nN20 T01 M06\nN30 S3000 M03\nN40 G00 X-35 Y0 Z5\nN50 G01 Z0 F400\nN60 G01 X35 Y0 F1000\nN70 G00 Z10\nN80 T02 M06\nN90 S4000 M03\nN100 G00 X0 Y0 Z5\nN110 G01 Z-3 F250\nN120 G01 X10 Y0 F600\nN130 G01 X10 Y10\nN140 G01 X-10 Y10\nN150 G01 X-10 Y-10\nN160 G01 X10 Y-10\nN170 G00 Z10\nN180 T03 M06\nN190 S2000 M03\nN200 G00 X18 Y18 Z5\nN210 G83 Z-12 R2 Q4 F180\nN220 G80 G00 Z25 M30`,
+            "mill-peripheral": `O1102 (Milling: Peripheral Edge / End Milling)\nN10 G21 G90 G17\nN20 T02 M06\nN30 S3200 M03\nN40 G00 X-30 Y-24 Z3\nN50 G01 Z-5 F300\nN60 G01 X30 Y-24 F750\nN70 G00 Z10 M30`,
+            "mill-pocket": `O1103 (Milling: Cavity Pocketing Loop)\nN10 G21 G90 G17\nN20 T02 M06\nN30 S3600 M03\nN40 G00 X0 Y0 Z4\nN50 G01 Z-3 F200\nN60 G01 X12 Y0 F600\nN70 G01 X12 Y12\nN80 G01 X-12 Y12\nN90 G01 X-12 Y-12\nN100 G01 X12 Y-12\nN110 G00 Z15 M30`,
+            "mill-slotting": `O1105 (Milling: Slotting & Grooving Face Channels)\nN10 G21 G90 G17\nN20 T05 M06\nN30 S2800 M03\nN40 G00 X-30 Y0 Z4\nN50 G01 Z-4 F180\nN60 G01 X30 Y0 F500\nN70 G00 Z15 M30`,
+            "turn-facing": `O1201 (Turning: Facing Cycle on Lathe Axis)\nN10 G21 G99\nN20 G28 U0 W0\nN30 T0101\nN40 M03 S1200\nN50 G00 X32 Z0\nN60 G01 X0 Z0 F0.15\nN70 G00 X34 Z4\nN80 G28 U0 W0 M30`,
+            "turn-taper": `O1203 (Turning: Conical Taper Turning Macro)\nN10 G21 G99\nN20 G28 U0 W0\nN30 T0101\nN40 M03 S1600\nN50 G00 X12 Z2\nN60 G01 X12 Z0 F0.2\nN70 G01 X30 Z-22 F0.12\nN80 G00 X34 Z5 M30`,
+            "mill-profile": `O1104 (Milling: Contour Profiling Path)\nN10 G21 G90 G17\nN20 T02 M06\nN30 S4200 M03\nN40 G00 X-24 Y-24 Z5\nN50 G01 Z-6 F400\nN60 G01 X24 Y-24 F800\nN70 G01 X24 Y24\nN80 G01 X-24 Y24\nN90 G01 X-24 Y-24\nN100 G00 Z20 M30`,
+            "turn-grooving": `O1204 (Turning: Side Grooving & Parting Off)\nN10 G21 G98\nN20 T0202\nN30 M03 S900\nN40 G00 X32 Z-15\nN50 G01 X16 Z-15 F60\nN60 G00 X34 M30`,
+            "turn-threading": `O1205 (Turning: External Threading Leadscrew Path)\nN10 G21 G99\nN20 T0303\nN30 M03 S700\nN40 G00 X28 Z3\nN50 G01 X22 Z3 F120\nN60 G32 Z-20 F2.0\nN70 G00 X32 Z3\nN80 M30`,
+            "turn-boring": `O1206 (Turning: Internal Hole Boring Expansion)\nN10 G21 G98\nN20 T0404\nN30 M03 S1400\nN40 G00 X10 Z2\nN50 G01 X15 Z2 F100\nN60 G01 X15 Z-18 F80\nN70 G00 X8 Z2 M30`,
+            "hole-peck": `O1302 (Hole-Making: Deep Peck Drilling)\nN10 G21 G90 G17\nN20 T03 M06\nN30 S1600 M03\nN40 G00 X0 Y0 Z4\nN50 G01 Z-6 F120\nN60 G00 Z3\nN70 G00 Z-4\nN80 G01 Z-12 F120\nN90 G00 Z3\nN100 G00 Z-10\nN110 G01 Z-18 F120\nN120 G00 Z25 M30`,
+            "hole-reaming": `O1303 (Hole-Making: Precision Reaming Cycle)\nN10 G21 G90 G17\nN20 T06 M06\nN30 S450 M03\nN40 G00 X0 Y0 Z5\nN50 G01 Z-14 F60\nN60 G01 Z5 F300\nN70 M30`,
+            "hole-counterbore": `O1304 (Hole-Making: Counterboring Head Clearance)\nN10 G21 G90 G17\nN20 T07 M06\nN30 S900 M03\nN40 G00 X0 Y0 Z5\nN50 G01 Z-5 F90\nN60 G04 P1.5\nN70 G00 Z20 M30`,
+            "hole-tapping": `O1305 (Hole-Making: Internal Threads Tapping Sequence)\nN10 G21 G90 G17\nN20 T08 M06\nN30 S300 M03\nN40 G00 X0 Y0 Z5\nN50 G01 Z-12 F450\nN60 M04 S300\nN70 G01 Z5 F450\nN80 M03 M30`
+        };
+
+        function applySelectedPreset(pickerId) {
+            const chosenKey = document.getElementById(pickerId).value;
+            if(!chosenKey || isRunning) return;
+
+            if(operationalSourceLibrary[chosenKey]) {
+                document.getElementById('gcode-textarea').value = operationalSourceLibrary[chosenKey];
+                updateLineNumbers();
+                rebuildFreshWorkpieceState();
+            }
+            document.getElementById('basic-picker').value = (pickerId === 'basic-picker') ? chosenKey : "";
+            document.getElementById('medium-picker').value = (pickerId === 'medium-picker') ? chosenKey : "";
+            document.getElementById('advanced-picker').value = (pickerId === 'advanced-picker') ? chosenKey : "";
+        }
+
+        const editorArea = document.getElementById('gcode-textarea');
+        const railContainer = document.getElementById('line-rail');
+        const activeMarker = document.getElementById('line-marker');
+        const alarmContainer = document.getElementById('alarm-box');
+        const alarmMsg = document.getElementById('alarm-desc');
+
+        function updateLineNumbers() {
+            const lineCount = editorArea.value.split('\n').length;
+            let outputHTML = '';
+            for (let i = 1; i <= lineCount; i++) { outputHTML += i + '<br>'; }
+            railContainer.innerHTML = outputHTML;
+        }
+
+        editorArea.addEventListener('scroll', () => {
+            railContainer.scrollTop = editorArea.scrollTop;
+            trackMarkerPosition();
+        });
+
+        let activeMachineMode = 'turn'; 
+        let isRunning = false;
+        let commands = [];
+        let currentCmdIndex = 0;
+        let cmdProgress = 0;
+        let activeLineNumTrack = 1;
+
+        let currentFeedRate = 0;
+        let currentSpindleSpeed = 0;
+        let activeToolString = "T00";
+        let executionSpeedMultiplier = 0.40;
+        let isSpindleActive = false;
+
+        let dynamicWidthX = 52;
+        let dynamicWidthZ = 52;
+        let dynamicRadius = 14;
+        let dynamicLength = 40;
+
+        let structuralGridTracker = [];
+
+        document.getElementById('sim-speed').addEventListener('input', (e) => {
+            executionSpeedMultiplier = parseFloat(e.target.value);
+            document.getElementById('speed-factor').innerText = executionSpeedMultiplier.toFixed(2) + "x";
+        });
+
+        const viewerDiv = document.getElementById('render-target');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0c0d12);
+
+        let activeCameraType = '3d'; 
+        let camera;
+        let controls;
+
+        // --- Shared Core Materials Library ---
+        const matRawStock = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.4 }); // Steel Gray
+        const matCuttingActive = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.2, metalness: 0.1, emissive: 0xb45309 }); // Friction Amber Glow
+        const matCutFinished = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.2, metalness: 0.8 }); // Polished Silver Machined Face
+
+        function initializeCameraSystems() {
+            const width = viewerDiv.clientWidth;
+            const height = viewerDiv.clientHeight;
+            const oldTarget = (controls && controls.target) ? controls.target.clone() : new THREE.Vector3(0, 0, 0);
+
+            if (activeCameraType === '3d') {
+                camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
+                camera.position.set(55, 45, 75);
+            } else {
+                const aspect = width / height;
+                const viewSize = 65;
+                camera = new THREE.OrthographicCamera(
+                    -viewSize * aspect / 2, viewSize * aspect / 2,
+                    viewSize / 2, -viewSize / 2,
+                    0.1, 1000
+                );
+                camera.position.set(0, 65, 0); 
+            }
+
+            if (controls) controls.dispose();
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.copy(oldTarget);
+        }
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(viewerDiv.clientWidth, viewerDiv.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        viewerDiv.appendChild(renderer.domElement);
+
+        initializeCameraSystems();
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const primeLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        primeLight.position.set(40, 60, 30);
+        scene.add(primeLight);
+
+        const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.25);
+        fillLight.position.set(-40, -20, -30);
+        scene.add(fillLight);
+
+        const environmentGrid = new THREE.GridHelper(120, 24, 0x2e3548, 0x161923);
+        environmentGrid.position.y = -18.5;
+        scene.add(environmentGrid);
+
+        const workGroup = new THREE.Group();
+        scene.add(workGroup);
+
+        let latheChuckBody = null;
+        function setupLatheChuckDecor() {
+            if(latheChuckBody) scene.remove(latheChuckBody);
+            if(activeMachineMode === 'turn') {
+                latheChuckBody = new THREE.Group();
+                const backplate = new THREE.Mesh(
+                    new THREE.CylinderGeometry(18, 18, 10, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 })
+                );
+                backplate.rotation.x = Math.PI / 2;
+                backplate.position.z = -(dynamicLength / 2) - 5;
+                latheChuckBody.add(backplate);
+                
+                const jawGeo = new THREE.BoxGeometry(4, 6, 6);
+                const jawMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 });
+                for(let a=0; a<3; a++) {
+                    const jaw = new THREE.Mesh(jawGeo, jawMat);
+                    let angle = (a * Math.PI * 2) / 3;
+                    jaw.position.set(Math.cos(angle) * 14, Math.sin(angle) * 14, -(dynamicLength / 2) - 1);
+                    latheChuckBody.add(jaw);
+                }
+                scene.add(latheChuckBody);
+            }
+        }
+
+        const gridDivsX = 36, gridDivsZ = 45;
+
+        function initializePhysicalStockState() {
+            while(workGroup.children.length > 0){ workGroup.remove(workGroup.children[0]); }
+            structuralGridTracker = [];
+            workGroup.rotation.set(0,0,0);
+            workGroup.position.set(0,0,0);
+
+            if (activeMachineMode === 'mill') {
+                controls.target.set(0, -4, 0);
+                document.getElementById('hud-size').innerText = `Block: ${dynamicWidthX}x${dynamicWidthZ}x10 mm`;
+                let unitW = dynamicWidthX / gridDivsX;
+                let unitL = dynamicWidthZ / gridDivsZ;
+                let thickY = 10;
+
+                for (let i = 0; i < gridDivsX; i++) {
+                    structuralGridTracker[i] = [];
+                    for (let j = 0; j < gridDivsZ; j++) {
+                        const subGeo = new THREE.BoxGeometry(unitW * 1.02, thickY, unitL * 1.02);
+                        const pX = (i * unitW) - (dynamicWidthX / 2) + (unitW / 2);
+                        const pZ = (j * unitL) - (dynamicWidthZ / 2) + (unitL / 2);
+
+                        const segmentMesh = new THREE.Mesh(subGeo, matRawStock.clone());
+                        segmentMesh.position.set(pX, -thickY / 2, pZ);
+                        workGroup.add(segmentMesh);
+
+                        structuralGridTracker[i][j] = { mesh: segmentMesh, state: 'raw', posX: pX, posZ: pZ, currentRadius: 10 };
+                    }
+                }
+            } else {
+                controls.target.set(0, 0, 0);
+                document.getElementById('hud-size').innerText = `Cylinder: Ø ${(dynamicRadius * 2).toFixed(0)} x L ${dynamicLength} mm`;
+                
+                let segmentLength = dynamicLength / gridDivsZ;
+                let sliceAngleStep = (Math.PI * 2) / gridDivsX;
+
+                for (let i = 0; i < gridDivsX; i++) {
+                    structuralGridTracker[i] = [];
+                    let currentAngle = i * sliceAngleStep;
+
+                    for (let j = 0; j < gridDivsZ; j++) {
+                        const wedgeGeo = new THREE.BoxGeometry(2.2, dynamicRadius, segmentLength * 1.02);
+                        wedgeGeo.translate(0, dynamicRadius / 2, 0);
+                        
+                        const segmentMesh = new THREE.Mesh(wedgeGeo, matRawStock.clone());
+                        let pZ = (j * segmentLength) - (dynamicLength / 2) + (segmentLength / 2);
+                        segmentMesh.position.set(0, 0, pZ);
+                        segmentMesh.rotation.z = currentAngle;
+                        
+                        workGroup.add(segmentMesh);
+
+                        structuralGridTracker[i][j] = { 
+                            mesh: segmentMesh, 
+                            state: 'raw', 
+                            angle: currentAngle,
+                            posZ: pZ,
+                            currentRadius: dynamicRadius,
+                            initialRadius: dynamicRadius
+                        };
+                    }
+                }
+            }
+            setupLatheChuckDecor();
+            realignHardwareToolGeometry();
+            controls.update();
+        }
+
+        let hardwareToolKit = new THREE.Group();
+        scene.add(hardwareToolKit);
+
+        function realignHardwareToolGeometry() {
+            while(hardwareToolKit.children.length > 0) { hardwareToolKit.remove(hardwareToolKit.children[0]); }
+
+            if(activeMachineMode === 'mill') {
+                const mainShank = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 14, 16), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.2 }));
+                mainShank.position.y = 7.0;
+                hardwareToolKit.add(mainShank);
+
+                const primaryTip = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 }));
+                primaryTip.position.y = 1.25;
+                hardwareToolKit.add(primaryTip);
+            } else {
+                const toolHolder = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 }));
+                toolHolder.position.set(0, 0, 7);
+                hardwareToolKit.add(toolHolder);
+
+                const carbideInsert = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 1.0, 3, 1), new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.9, roughness: 0.1 }));
+                carbideInsert.rotation.x = Math.PI / 2;
+                carbideInsert.position.set(0, 0, 0);
+                hardwareToolKit.add(carbideInsert);
+            }
+        }
+
+        function toggleProjectionMode(modeType) {
+            if(modeType === activeCameraType) return;
+            activeCameraType = modeType;
+            
+            document.getElementById('proj-3d-btn').classList.toggle('active', modeType === '3d');
+            document.getElementById('proj-2d-btn').classList.toggle('active', modeType === '2d');
+            
+            initializeCameraSystems();
+            snapCameraOrientation(modeType === '2d' ? 'top' : 'iso');
+        }
+
+        function snapCameraOrientation(viewDirection) {
+            const currentCenter = controls.target;
+            const radiusDistance = activeCameraType === '3d' ? 75 : 80;
+
+            if (viewDirection === 'top') {
+                camera.position.set(currentCenter.x, currentCenter.y + radiusDistance, currentCenter.z);
+            } else if (viewDirection === 'front') {
+                camera.position.set(currentCenter.x, currentCenter.y, currentCenter.z + radiusDistance);
+            } else if (viewDirection === 'side') {
+                camera.position.set(currentCenter.x + radiusDistance, currentCenter.y, currentCenter.z);
+            } else if (viewDirection === 'iso') {
+                camera.position.set(currentCenter.x + 55, currentCenter.y + 45, currentCenter.z + 75);
+            }
+            
+            camera.lookAt(currentCenter);
+            controls.update();
+        }
+
+        const arraySizeChips = 25;
+        const chipItemGeometry = new THREE.BoxGeometry(0.35, 0.35, 0.35);
+        const chipPoolElements = [];
+
+        for(let i=0; i<arraySizeChips; i++) {
+            const cMesh = new THREE.Mesh(chipItemGeometry, new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+            cMesh.visible = false;
+            scene.add(cMesh);
+            chipPoolElements.push({ mesh: cMesh, vX: 0, vY: 0, vZ: 0, remainingLife: 0 });
+        }
+
+        function sprayPhysicalCutterChips(impactPoint) {
+            chipPoolElements.forEach(item => {
+                if(!item.mesh.visible) {
+                    item.mesh.visible = true;
+                    item.mesh.position.copy(impactPoint);
+                    item.vX = (Math.random() - 0.5) * 14;
+                    item.vY = Math.random() * 7 + (activeMachineMode === 'mill' ? 4 : 1);
+                    item.vZ = (Math.random() - 0.5) * 14;
+                    item.remainingLife = 1.0;
+                }
+            });
+        }
+
+        function runParticlePhysicsEngineUpdate(deltaSec) {
+            chipPoolElements.forEach(item => {
+                if(item.mesh.visible) {
+                    item.mesh.position.x += item.vX * deltaSec;
+                    item.mesh.position.y += item.vY * deltaSec;
+                    item.mesh.position.z += item.vZ * deltaSec;
+                    item.vY -= 28 * deltaSec;
+                    item.remainingLife -= deltaSec * 3.8;
+                    if(item.remainingLife <= 0) item.mesh.visible = false;
+                }
+            });
+        }
+
+        function rebuildFreshWorkpieceState() {
+            const textSourceLines = editorArea.value.split('\n');
+            let boundsMinX = 0, boundsMaxX = 0, boundsMinY = 0, boundsMaxY = 0;
+            let parsedModeGuess = 'mill';
+
+            for(let k = 0; k < textSourceLines.length; k++) {
+                let cleanBlock = textSourceLines[k].trim().split(';')[0].replace(/\s*\(.*?\)\s*/g, ' ').trim().toUpperCase();
+                if(cleanBlock.includes('G18') || cleanBlock.includes('G98') || cleanBlock.includes('G99') || cleanBlock.includes('T0101') || cleanBlock.includes('G32')) {
+                    parsedModeGuess = 'turn';
+                }
+                let components = cleanBlock.split(/\s+/);
+                components.forEach(comp => {
+                    let keyLetter = comp[0];
+                    let literalNum = parseFloat(comp.substring(1));
+                    if (!isNaN(literalNum)) {
+                        if (keyLetter === 'X') {
+                            if (literalNum > boundsMaxX) boundsMaxX = literalNum; 
+                            if (literalNum < boundsMinX) boundsMinX = literalNum;
+                        }
+                        if (keyLetter === 'Y') {
+                            if (literalNum > boundsMaxY) boundsMaxY = literalNum; 
+                            if (literalNum < boundsMinY) boundsMinY = literalNum;
+                        }
+                    }
+                });
+            }
+
+            activeMachineMode = parsedModeGuess;
+            document.getElementById('hud-mode').innerText = activeMachineMode === 'mill' ? "Milling Plane (G17)" : "Turning Lathe (G18)";
+
+            if (activeMachineMode === 'turn') {
+                dynamicRadius = 14;
+                dynamicLength = 40;
+            } else {
+                dynamicWidthX = Math.max(Math.abs(boundsMinX), Math.abs(boundsMaxX)) * 2 + 12;
+                dynamicWidthZ = Math.max(Math.abs(boundsMinY), Math.abs(boundsMaxY)) * 2 + 12;
+                if(dynamicWidthX < 25) dynamicWidthX = 50;
+                if(dynamicWidthZ < 25) dynamicWidthZ = 50;
+            }
+
+            if(!isRunning) {
+                initializePhysicalStockState();
+                resetCutterInterpretorPositions();
+            }
+        }
+
+        function parseGCodeTextBuffer() {
+            const rawLines = editorArea.value.split('\n');
+            const collection = [];
+            let currentX = 0, currentY = 0, currentZ = activeMachineMode === 'mill' ? 12 : 20;
+
+            for (let idx = 0; idx < rawLines.length; idx++) {
+                let segmentStr = rawLines[idx].trim().split(';')[0].replace(/\s*\(.*?\)\s*/g, ' ').trim().toUpperCase();
+                if (!segmentStr || segmentStr.startsWith('O')) continue;
+
+                let structureCmd = { lineIndex: idx + 1, sourceCode: segmentStr };
+                let slices = segmentStr.split(/\s+/);
+                let hasMovementAddresses = false;
+
+                slices.forEach(chunk => {
+                    let tag = chunk[0];
+                    let quantitativeVal = parseFloat(chunk.substring(1));
+                    if (isNaN(quantitativeVal)) quantitativeVal = 0;
+
+                    if (tag === 'G') structureCmd.g = quantitativeVal;
+                    if (tag === 'M') structureCmd.m = quantitativeVal;
+                    if (tag === 'F') structureCmd.f = quantitativeVal;
+                    if (tag === 'S') structureCmd.s = quantitativeVal;
+                    if (tag === 'T') structureCmd.t = quantitativeVal;
+                    
+                    if (tag === 'X') { structureCmd.x = quantitativeVal; hasMovementAddresses = true; }
+                    if (tag === 'Y') { structureCmd.y = quantitativeVal; hasMovementAddresses = true; }
+                    if (tag === 'Z') { structureCmd.z = quantitativeVal; hasMovementAddresses = true; }
+                });
+
+                if (structureCmd.g === 17) activeMachineMode = 'mill';
+                if (structureCmd.g === 18 || structureCmd.g === 98 || structureCmd.g === 99) activeMachineMode = 'turn';
+
+                if (structureCmd.g !== undefined || structureCmd.m !== undefined || hasMovementAddresses || structureCmd.t !== undefined) {
+                    if (structureCmd.g === undefined && hasMovementAddresses) structureCmd.g = 1;
+
+                    structureCmd.originX = currentX;
+                    structureCmd.originY = currentY;
+                    structureCmd.originZ = currentZ;
+
+                    let nextX = (structureCmd.x !== undefined) ? structureCmd.x : currentX;
+                    let nextY = (structureCmd.y !== undefined) ? structureCmd.y : currentY;
+                    let nextZ = (structureCmd.z !== undefined) ? structureCmd.z : currentZ;
+
+                    structureCmd.endX = nextX;
+                    structureCmd.endY = nextY;
+                    structureCmd.endZ = nextZ;
+
+                    currentX = nextX; 
+                    currentY = nextY; 
+                    currentZ = nextZ;
+
+                    collection.push(structureCmd);
+                }
+            }
+            return { valid: true, dataLines: collection };
+        }
+
+        function trackMarkerPosition() {
+            if (!isRunning) { activeMarker.style.display = 'none'; return; }
+            activeMarker.style.display = 'block';
+            let calculatedOffsetTop = 10 + ((activeLineNumTrack - 1) * 18) - editorArea.scrollTop;
+            activeMarker.style.top = `${calculatedOffsetTop}px`;
+        }
+
+        function runRealtimeSimulationLoop(stepDelta) {
+            if (!isRunning || currentCmdIndex >= commands.length) {
+                if (isRunning) {
+                    isRunning = false;
+                    document.getElementById('hud-status').innerText = "Execution Tree Finished";
+                    activeMarker.style.display = 'none';
+                    editorArea.disabled = false;
+                    flushActiveMaterialsToFinishedState();
+                }
+                return;
+            }
+
+            let packageBlock = commands[currentCmdIndex];
+            activeLineNumTrack = packageBlock.lineIndex;
+            document.getElementById('hud-line').innerText = `Line ${packageBlock.lineIndex}: ${packageBlock.sourceCode}`;
+            trackMarkerPosition();
+
+            if (packageBlock.s !== undefined) { currentSpindleSpeed = packageBlock.s; document.getElementById('hud-spindle').innerText = currentSpindleSpeed + " RPM"; }
+            if (packageBlock.f !== undefined) { currentFeedRate = packageBlock.f; document.getElementById('hud-feed').innerText = currentFeedRate + " mm/min"; }
+            if (packageBlock.t !== undefined) { 
+                activeToolString = "T" + String(packageBlock.t).substring(0,2).padStart(2, '0'); 
+                document.getElementById('hud-tool').innerText = activeToolString;
+            }
+
+            if (packageBlock.m === 3 || packageBlock.m === 4) isSpindleActive = true;
+            if (packageBlock.m === 5 || packageBlock.m === 30) isSpindleActive = false;
+
+            let sourceVector, destinationVector;
+            if (activeMachineMode === 'mill') {
+                sourceVector = new THREE.Vector3(packageBlock.originX, packageBlock.originZ, -packageBlock.originY);
+                destinationVector = new THREE.Vector3(packageBlock.endX, packageBlock.endZ, -packageBlock.endY);
+            } else {
+                sourceVector = new THREE.Vector3(packageBlock.originX / 2, 0, packageBlock.originZ);
+                destinationVector = new THREE.Vector3(packageBlock.endX / 2, 0, packageBlock.endZ);
+            }
+
+            let linearDistance = sourceVector.distanceTo(destinationVector);
+            if (linearDistance === 0) { currentCmdIndex++; cmdProgress = 0; return; }
+
+            let baselineVelocity = (packageBlock.g === 0) ? 95 : (currentFeedRate / 10 + 10);
+            let runtimeVelocity = baselineVelocity * executionSpeedMultiplier;
+
+            cmdProgress += (runtimeVelocity * stepDelta) / linearDistance;
+            if (cmdProgress >= 1) cmdProgress = 1;
+
+            let dynamicInterpPos = new THREE.Vector3().lerpVectors(sourceVector, destinationVector, cmdProgress);
+            hardwareToolKit.position.copy(dynamicInterpPos);
+
+            if (activeMachineMode === 'mill') {
+                document.getElementById('hud-x').innerText = dynamicInterpPos.x.toFixed(2);
+                document.getElementById('hud-y').innerText = (-dynamicInterpPos.z).toFixed(2);
+                document.getElementById('hud-z').innerText = dynamicInterpPos.y.toFixed(2);
+                if (packageBlock.g > 0 || packageBlock.g === undefined) executeLiveMillingSubsegmentTrimming(dynamicInterpPos);
+            } else {
+                document.getElementById('hud-x').innerText = (dynamicInterpPos.x * 2).toFixed(2);
+                document.getElementById('hud-y').innerText = "0.00";
+                document.getElementById('hud-z').innerText = dynamicInterpPos.z.toFixed(2);
+                if (packageBlock.g > 0 || packageBlock.g === 32) executeLiveTurningSubsegmentTrimming(dynamicInterpPos);
+            }
+
+            if (cmdProgress >= 1) { currentCmdIndex++; cmdProgress = 0; }
+        }
+
+        function executeLiveMillingSubsegmentTrimming(toolPosition) {
+            const cutterActionRadius = 4.2;
+            let cutOccurredEvent = false;
+
+            for (let r = 0; r < gridDivsX; r++) {
+                for (let c = 0; c < gridDivsZ; c++) {
+                    let cell = structuralGridTracker[r][c];
+                    if (!cell) continue;
+
+                    let horizontalDX = toolPosition.x - cell.posX;
+                    let horizontalDZ = toolPosition.z - cell.posZ;
+                    let calculatedRadialGap = Math.sqrt(horizontalDX * horizontalDX + horizontalDZ * horizontalDZ);
+
+                    if (calculatedRadialGap < cutterActionRadius && toolPosition.y <= 0.5) {
+                        cell.mesh.material = matCuttingActive;
+                        cell.state = 'cutting';
+                        cutOccurredEvent = true;
+                    }
+                }
+            }
+            if (cutOccurredEvent) sprayPhysicalCutterChips(toolPosition);
+        }
+
+        // --- Multi-Color Material State Engine for Turning Operations ---
+        function executeLiveTurningSubsegmentTrimming(toolPosition) {
+            let cutOccurredEvent = false;
+            let targetCuttingRadius = Math.abs(toolPosition.x * 2); // Core machine diameter matching profile geometry
+
+            for (let r = 0; r < gridDivsX; r++) {
+                for (let c = 0; c < gridDivsZ; c++) {
+                    let cell = structuralGridTracker[r][c];
+                    if (!cell) continue;
+
+                    // Match axial index position along cylinder length
+                    if (toolPosition.z <= cell.posZ + 0.6 && toolPosition.z >= cell.posZ - 0.6) {
+                        if (cell.currentRadius >= targetCuttingRadius) {
+                            
+                            // Transform shape profiles smoothly by shrinking the mesh down to final diameter
+                            let nextScaleY = targetCuttingRadius / cell.initialRadius;
+                            if(nextScaleY < 0.05) nextScaleY = 0.05; // Keep a thin geometric core visibility line
+                            
+                            cell.mesh.scale.set(1, nextScaleY, 1);
+                            cell.mesh.material = matCuttingActive; 
+                            cell.state = 'cutting';
+                            cell.currentRadius = targetCuttingRadius;
+                            cutOccurredEvent = true;
+                        }
+                    }
+                }
+            }
+            if (cutOccurredEvent) sprayPhysicalCutterChips(toolPosition);
+        }
+
+        function flushActiveMaterialsToFinishedState() {
+            for (let r = 0; r < gridDivsX; r++) {
+                for (let c = 0; r < gridDivsX && c < gridDivsZ; c++) {
+                    let cell = structuralGridTracker[r][c];
+                    if (cell && cell.state === 'cutting') {
+                        cell.mesh.material = matCutFinished;
+                        cell.state = 'finished';
+                    }
+                }
+            }
+        }
+
+        function resetCutterInterpretorPositions() {
+            if (activeMachineMode === 'mill') {
+                hardwareToolKit.position.set(0, 12, 0);
+                document.getElementById('hud-x').innerText = "0.00";
+                document.getElementById('hud-y').innerText = "0.00";
+                document.getElementById('hud-z').innerText = "12.00";
+            } else {
+                hardwareToolKit.position.set(22, 0, 6);
+                document.getElementById('hud-x').innerText = "44.00";
+                document.getElementById('hud-y').innerText = "0.00";
+                document.getElementById('hud-z').innerText = "6.00";
+            }
+            
+            isRunning = false;
+            currentCmdIndex = 0;
+            cmdProgress = 0;
+            currentFeedRate = 0;
+            currentSpindleSpeed = 0;
+            isSpindleActive = false;
+            
+            document.getElementById('hud-status').innerText = "Engine Standby - Ready";
+            document.getElementById('hud-status').className = "val green";
+            document.getElementById('hud-spindle').innerText = "0 RPM";
+            document.getElementById('hud-feed').innerText = "0 mm/min";
+            document.getElementById('hud-tool').innerText = "T00";
+            document.getElementById('hud-line').innerText = "-";
+            
+            alarmContainer.style.display = "none";
+            activeMarker.style.display = "none";
+            editorArea.disabled = false;
+        }
+
+        document.getElementById('run-btn').addEventListener('click', () => {
+            alarmContainer.style.display = "none";
+            document.getElementById('hud-status').className = "val green";
+
+            rebuildFreshWorkpieceState();
+
+            let evaluation = parseGCodeTextBuffer();
+            commands = evaluation.dataLines;
+            currentCmdIndex = 0;
+            cmdProgress = 0;
+            isRunning = true;
+            document.getElementById('hud-status').innerText = "Processing Sequence Pathing...";
+            editorArea.disabled = true;
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            initializePhysicalStockState();
+            resetCutterInterpretorPositions();
+        });
+
+        const simulationClock = new THREE.Clock();
+        
+        function mainRenderTickLoop() {
+            requestAnimationFrame(mainRenderTickLoop);
+            const sliceSeconds = simulationClock.getDelta();
+
+            if (isSpindleActive && currentSpindleSpeed > 0 && isRunning) {
+                if (activeMachineMode === 'mill') { 
+                    hardwareToolKit.rotation.y += 18 * sliceSeconds; 
+                } else { 
+                    workGroup.rotation.z += 16 * sliceSeconds; 
+                    if(latheChuckBody) latheChuckBody.rotation.z += 16 * sliceSeconds;
+                }
+            } else {
+                workGroup.rotation.z = 0;
+                if(latheChuckBody) latheChuckBody.rotation.z = 0;
+            }
+
+            runRealtimeSimulationLoop(sliceSeconds);
+            runParticlePhysicsEngineUpdate(sliceSeconds * executionSpeedMultiplier);
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            if (activeCameraType === '3d') {
+                camera.aspect = viewerDiv.clientWidth / viewerDiv.clientHeight;
+            } else {
+                const aspect = viewerDiv.clientWidth / viewerDiv.clientHeight;
+                const viewSize = 65;
+                camera.left = -viewSize * aspect / 2;
+                camera.right = viewSize * aspect / 2;
+                camera.top = viewSize / 2;
+                camera.bottom = -viewSize / 2;
+            }
+            camera.updateProjectionMatrix();
+            renderer.setSize(viewerDiv.clientWidth, viewerDiv.clientHeight);
+        });
+
+        updateLineNumbers();
+        rebuildFreshWorkpieceState();
+        mainRenderTickLoop();
+    </script>
+</body>
+</html>
